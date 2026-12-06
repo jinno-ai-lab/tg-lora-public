@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "languages": [
+    {
+      "name": "python",
+      "package_manager": "uv",
+      "markers": [
+        "pyproject.toml"
+      ],
+      "version_constraint": ">=3.11"
+    }
+  ],
+  "generated": {
+    "by": "repo-env-scan/v1",
+    "at": "2026-12-06",
+    "evidence": [
+      "pyproject.toml"
+    ]
+  }
+}
