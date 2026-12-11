@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "languages": [
+    {
+      "name": "python",
+      "version_constraint": ">=3.11",
+      "package_manager": "pip",
+      "markers": [
+        "pyproject.toml"
+      ]
+    }
+  ],
+  "toolchain": {
+    "mise": false
+  },
+  "generated": {
+    "by": "repository-standard-maintenance/v1",
+    "at": "2026-12-11",
+    "evidence": [
+      "pyproject.toml",
+      "Makefile"
+    ]
+  }
+}
