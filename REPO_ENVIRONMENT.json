@@ -3,22 +3,18 @@
   "languages": [
     {
       "name": "python",
-      "version_constraint": ">=3.11",
-      "package_manager": "pip",
+      "package_manager": "uv",
       "markers": [
         "pyproject.toml"
-      ]
+      ],
+      "version_constraint": ">=3.11"
     }
   ],
-  "toolchain": {
-    "mise": false
-  },
   "generated": {
-    "by": "repository-standard-maintenance/v1",
-    "at": "2026-12-11",
+    "by": "repo-env-scan/v1",
+    "at": "2026-12-06",
     "evidence": [
-      "pyproject.toml",
-      "Makefile"
+      "pyproject.toml"
     ]
   }
 }
