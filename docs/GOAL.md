@@ -6,6 +6,14 @@
 
 ---
 
+## Next Action
+
+Active Goal: none
+
+See [docs/MILESTONES.md](MILESTONES.md) for current status (`awaiting_ratification`, Cat-A tasks exhausted).
+
+---
+
 ## 0. 目的（Purpose）
 
 TG-LoRA は QLoRA 学習を「重み軌跡の構造」を利用して効率化する研究である。
