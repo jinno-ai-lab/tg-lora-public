@@ -15,6 +15,7 @@ Boundary:
 - Reconsider the boundary if target rules need executable actions, a new
   schema dependency, or independent release cadence.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -37,11 +39,12 @@ class GuardError(Exception):
     """Configuration or repository state cannot be checked safely."""
 
 
-def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[bytes]:
+def _git(
+    root: Path, *args: str, check: bool = True
+) -> subprocess.CompletedProcess[bytes]:
     result = subprocess.run(
         ["git", "-C", str(root), *args],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=False,
     )
     if check and result.returncode:
@@ -56,10 +59,14 @@ def _repo_root(path: Path) -> Path:
 
 
 def _relative_path(value: Any, where: str) -> str:
-    if not isinstance(value, str) or not value or any(char in value for char in "\x00\r\n\t"):
+    if (
+        not isinstance(value, str)
+        or not value
+        or not {"\x00", "\r", "\n", "\t"}.isdisjoint(value)
+    ):
         raise GuardError(f"{where}: expected a non-empty repository-relative path")
     candidate = PurePosixPath(value)
-    if candidate.is_absolute() or any(part in ("", ".", "..") for part in candidate.parts):
+    if candidate.is_absolute() or ".." in candidate.parts:
         raise GuardError(f"{where}: unsafe repository-relative path {value!r}")
     normalized = candidate.as_posix()
     if normalized != value or "\\" in value or value.startswith(":"):
@@ -73,13 +80,51 @@ def _string(value: Any, where: str) -> str:
     return value
 
 
+def _items(value: Any, where: str) -> list[Any]:
+    if not isinstance(value, list) or not value:
+        raise GuardError(f"{where}: expected a non-empty list")
+    return value
+
+
+def _validate_paths(paths: Any, where: str) -> None:
+    for index, path in enumerate(_items(paths, where)):
+        _relative_path(path, f"{where}[{index}]")
+
+
+def _validate_rule(rule: dict[str, Any], where: str) -> None:
+    kind = rule.get("kind")
+    if not isinstance(kind, str):
+        raise GuardError(f"{where}.kind: expected a string")
+    common = {"id", "kind", "message"}
+    expected = {
+        "required-paths": common | {"paths"},
+        "one-of-path-sets": common | {"sets"},
+        "required-text": common | {"path", "text"},
+    }.get(kind)
+    if expected is None:
+        raise GuardError(f"{where}.kind: unsupported rule kind {kind!r}")
+    if set(rule) - expected or expected - {"message"} - set(rule):
+        raise GuardError(f"{where}: fields do not match kind {kind!r}")
+    if "message" in rule:
+        _string(rule["message"], f"{where}.message")
+
+    if kind == "required-paths":
+        _validate_paths(rule["paths"], f"{where}.paths")
+    elif kind == "one-of-path-sets":
+        for index, paths in enumerate(_items(rule["sets"], f"{where}.sets")):
+            _validate_paths(paths, f"{where}.sets[{index}]")
+    else:
+        _relative_path(rule["path"], f"{where}.path")
+        _string(rule["text"], f"{where}.text")
+
+
 def _validate_config(config: Any) -> list[dict[str, Any]]:
     if not isinstance(config, dict) or set(config) != {"schema_version", "rules"}:
         raise GuardError("COMMIT_GUARD.json must contain only schema_version and rules")
     if type(config["schema_version"]) is not int or config["schema_version"] != 1:
         raise GuardError("COMMIT_GUARD.json schema_version must be 1")
     rules = config["rules"]
-    if not isinstance(rules, list) or not rules or len(rules) > MAX_RULES:
+    if not isinstance(rules, list) or not 1 <= len(rules) <= MAX_RULES:
         raise GuardError(f"rules must contain 1 to {MAX_RULES} entries")
 
     seen: set[str] = set()
@@ -91,44 +136,13 @@ def _validate_config(config: Any) -> list[dict[str, Any]]:
         if rule_id in seen:
             raise GuardError(f"{where}: duplicate rule id {rule_id!r}")
         seen.add(rule_id)
-        kind = rule.get("kind")
-        if not isinstance(kind, str):
-            raise GuardError(f"{where}.kind: expected a string")
-        common = {"id", "kind", "message"}
-        expected = {
-            "required-paths": common | {"paths"},
-            "one-of-path-sets": common | {"sets"},
-            "required-text": common | {"path", "text"},
-        }.get(kind)
-        if expected is None:
-            raise GuardError(f"{where}.kind: unsupported rule kind {kind!r}")
-        if set(rule) - expected or expected - {"message"} - set(rule):
-            raise GuardError(f"{where}: fields do not match kind {kind!r}")
-        if "message" in rule:
-            _string(rule["message"], f"{where}.message")
-
-        if kind == "required-paths":
-            paths = rule["paths"]
-            if not isinstance(paths, list) or not paths:
-                raise GuardError(f"{where}.paths: expected a non-empty list")
-            for path_index, path in enumerate(paths):
-                _relative_path(path, f"{where}.paths[{path_index}]")
-        elif kind == "one-of-path-sets":
-            sets = rule["sets"]
-            if not isinstance(sets, list) or not sets:
-                raise GuardError(f"{where}.sets: expected a non-empty list")
-            for set_index, paths in enumerate(sets):
-                if not isinstance(paths, list) or not paths:
-                    raise GuardError(f"{where}.sets[{set_index}]: expected a non-empty list")
-                for path_index, path in enumerate(paths):
-                    _relative_path(path, f"{where}.sets[{set_index}][{path_index}]")
-        else:
-            _relative_path(rule["path"], f"{where}.path")
-            _string(rule["text"], f"{where}.text")
+        _validate_rule(rule, where)
     return rules
 
 
-def _load_rules(root: Path, config_path: Path, *, working_tree: bool) -> list[dict[str, Any]]:
+def _load_rules(
+    root: Path, config_path: Path, *, working_tree: bool
+) -> list[dict[str, Any]]:
     try:
         if working_tree:
             resolved = config_path.resolve(strict=True)
@@ -165,13 +179,17 @@ def _index_text(root: Path, path: str) -> str:
     object_spec = f":{path}"
     size_result = _git(root, "cat-file", "-s", object_spec, check=False)
     if size_result.returncode:
-        raise GuardError(f"required-text rule refers to a path missing from the Git index: {path}")
+        raise GuardError(
+            f"required-text rule refers to a path missing from the Git index: {path}"
+        )
     try:
         size = int(size_result.stdout.decode("ascii").strip())
     except ValueError as exc:
         raise GuardError(f"cannot read indexed size for {path}") from exc
     if size > MAX_TEXT_BYTES:
-        raise GuardError(f"required-text rule file exceeds {MAX_TEXT_BYTES} bytes: {path}")
+        raise GuardError(
+            f"required-text rule file exceeds {MAX_TEXT_BYTES} bytes: {path}"
+        )
     result = _git(root, "cat-file", "blob", object_spec, check=False)
     if result.returncode:
         raise GuardError(f"cannot read indexed file {path}")
@@ -189,7 +207,9 @@ def _working_text(root: Path, path: str) -> str:
             raise GuardError(f"required-text rule path escapes the repository: {path}")
         size = target.stat().st_size
         if size > MAX_TEXT_BYTES:
-            raise GuardError(f"required-text rule file exceeds {MAX_TEXT_BYTES} bytes: {path}")
+            raise GuardError(
+                f"required-text rule file exceeds {MAX_TEXT_BYTES} bytes: {path}"
+            )
         return target.read_text(encoding="utf-8")
     except GuardError:
         raise
@@ -199,33 +219,45 @@ def _working_text(root: Path, path: str) -> str:
         raise GuardError(f"required-text rule file is not UTF-8 text: {path}") from exc
 
 
-def check_rules(root: Path, config_path: Path, *, working_tree: bool = False) -> list[str]:
+def _rule_failure(
+    rule: dict[str, Any],
+    has_path: Callable[[str], bool],
+    load_content: Callable[[str], str],
+) -> str | None:
+    if rule["kind"] == "required-paths":
+        missing = [path for path in rule["paths"] if not has_path(path)]
+        return f"Missing: {', '.join(missing)}" if missing else None
+    if rule["kind"] == "one-of-path-sets":
+        if any(all(map(has_path, paths)) for paths in rule["sets"]):
+            return None
+        alternatives = " or ".join(map(" + ".join, rule["sets"]))
+        return f"Keep one complete set: {alternatives}"
+    path = rule["path"]
+    if not has_path(path):
+        return f"File is missing: {path}"
+    if rule["text"] not in load_content(path):
+        return f"Required text is missing from {path}."
+    return None
+
+
+def check_rules(
+    root: Path, config_path: Path, *, working_tree: bool = False
+) -> list[str]:
     rules = _load_rules(root, config_path, working_tree=working_tree)
 
     def has_path(path: str) -> bool:
         return (root / path).is_file() if working_tree else _index_has(root, path)
 
+    def load_content(path: str) -> str:
+        return (_working_text if working_tree else _index_text)(root, path)
+
     issues: list[str] = []
     for rule in rules:
-        rule_id = rule["id"]
-        message = rule.get("message", f"Commit guard rule {rule_id!r} failed.")
-        kind = rule["kind"]
-        if kind == "required-paths":
-            missing = [path for path in rule["paths"] if not has_path(path)]
-            if missing:
-                issues.append(f"[{rule_id}] {message} Missing: {', '.join(missing)}")
-        elif kind == "one-of-path-sets":
-            if not any(all(has_path(path) for path in paths) for paths in rule["sets"]):
-                alternatives = " or ".join(" + ".join(paths) for paths in rule["sets"])
-                issues.append(f"[{rule_id}] {message} Keep one complete set: {alternatives}")
-        elif kind == "required-text":
-            path = rule["path"]
-            if not has_path(path):
-                issues.append(f"[{rule_id}] {message} File is missing: {path}")
-            else:
-                content = _working_text(root, path) if working_tree else _index_text(root, path)
-                if rule["text"] not in content:
-                    issues.append(f"[{rule_id}] {message} Required text is missing from {path}.")
+        failure = _rule_failure(rule, has_path, load_content)
+        if failure:
+            rule_id = rule["id"]
+            message = rule.get("message", f"Commit guard rule {rule_id!r} failed.")
+            issues.append(f"[{rule_id}] {message} {failure}")
     return issues
 
 
@@ -254,7 +286,9 @@ def _check_external_hooks_delegate(root: Path, local_hooks: Path) -> None:
     try:
         source = delegate.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
-        raise GuardError(f"cannot verify the configured commit-msg delegate {delegate}: {exc}") from exc
+        raise GuardError(
+            f"cannot verify the configured commit-msg delegate {delegate}: {exc}"
+        ) from exc
     if "--git-common-dir" not in source or "hooks/$name" not in source:
         raise GuardError(
             f"{delegate} does not appear to delegate to the repository's common hooks directory; "
@@ -278,13 +312,17 @@ def install(root: Path, config_path: Path) -> None:
         try:
             current = hook_path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            raise GuardError(f"cannot inspect existing hook {hook_path}: {exc}") from exc
+            raise GuardError(
+                f"cannot inspect existing hook {hook_path}: {exc}"
+            ) from exc
         if HOOK_MARKER not in current:
             if backup_path.exists():
-                raise GuardError(f"cannot preserve {hook_path}: backup already exists at {backup_path}")
+                raise GuardError(
+                    f"cannot preserve {hook_path}: backup already exists at {backup_path}"
+                )
             os.replace(hook_path, backup_path)
 
-    script = f'''#!/bin/sh
+    script = f"""#!/bin/sh
 # {HOOK_MARKER}
 set -eu
 root="$(git rev-parse --show-toplevel)"
@@ -298,7 +336,7 @@ if [ -x "$previous" ]; then
     "$previous" "$@"
 fi
 exec python3 "$root/tools/commit_guard.py" --root "$root"
-'''
+"""
     temporary = hooks_dir / f".{HOOK_NAME}.{os.getpid()}.tmp"
     temporary.write_text(script, encoding="utf-8")
     temporary.chmod(0o755)
@@ -308,8 +346,14 @@ exec python3 "$root/tools/commit_guard.py" --root "$root"
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="repository root")
-    parser.add_argument("--config", type=Path, default=None, help=f"rules file (default: {RULE_FILE})")
-    parser.add_argument("--install", action="store_true", help="preflight and install the commit-msg hook")
+    parser.add_argument(
+        "--config", type=Path, default=None, help=f"rules file (default: {RULE_FILE})"
+    )
+    parser.add_argument(
+        "--install",
+        action="store_true",
+        help="preflight and install the commit-msg hook",
+    )
     args = parser.parse_args(argv)
 
     try:
