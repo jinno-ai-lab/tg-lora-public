@@ -1,0 +1,33 @@
+# DOT — TG-LoRA Worker Instructions
+
+## Scope & Entry Points
+
+- **Purpose & Goal**: [docs/GOAL.md](GOAL.md) (distilled in [SYSTEM_CONSTITUTION.md](../SYSTEM_CONSTITUTION.md))
+- **Milestones & Status**: [docs/MILESTONES.md](MILESTONES.md)
+- **Agent Rules**: [AGENTS.md](../AGENTS.md)
+- **Loop Procedure**: [LOOP.md](../LOOP.md)
+
+## Pre-Flight Checks (Mandatory)
+
+Before any axis work, run:
+
+```bash
+make loop-halt-check
+```
+
+- `verdict rc=77` (SKIP): Do not produce any axis work.
+- `verdict rc=0` (PROCEED): Proceed with the assigned Work.
+- Non-zero `make` exit: Pre-flight is broken; report and stop.
+
+## Verification Commands
+
+- **CI / Lint / Gates**: `make ci` (ruff + spine anchor + gates-ci + pytest)
+- **Unit Tests**: `make test`
+- **Lint**: `make lint`
+- **Status Check**: `make check-status`
+
+## Safety Boundaries & Handoff
+
+- Do not push directly to the default branch or force-push.
+- Do not add `data/`, `runs/`, `reports/`, or customer data to git.
+- Publish changes via a non-draft PR through the configured TAS route (`tas/auto/...`) and hand off to the existing TAS merge scope.
