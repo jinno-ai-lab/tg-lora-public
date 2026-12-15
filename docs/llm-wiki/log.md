@@ -220,3 +220,9 @@ contracts の llm-wiki-discipline 原則に基づくオンボーディング。�
 relations.md の親草案を確定版へ訂正した（親: business_operation_notes）。
 
 **Verification**: contracts registry `registry/organization/repositories/tg-lora-public.yaml` の spec.parent と一致することを確認（contracts commit ecbc226、validate/lint 0 errors 済み）。
+
+## 2026-12-15 — TAS 計画サーフェス整備（dot-milestone-loop 適用）
+
+OI-20261215-291（skill: dot-milestone-loop）適用。docs/GOAL.md に機械可読な `## Active Goal: none`（waiting）と `## Next Action`（外部トリガ待ち・Work リンクなし）を追加し、docs/MILESTONES.md（Plan ID 3件 / Work 4件・全 waiting）、docs/DOT.md（専任ワーカー指示書・halt pre-flight つき）、ルート REPO_METADATA.json（short_term=blocked、source=loop_axis_state.json）を新設した。事業参照は Task Packet で提供されなかったため `none` とし、ORDER.md は不設置（repo 既存目的に接続）。実行可能 Work は存在せず、waiting-for-goal 状態を TAS control plane が正しく読めるようにすることが本次の成果。
+
+**Verification**: `python3 ~/ai-hub_agent_proxy/scripts/repository_metadata_format.py check REPO_METADATA.json` PASS。tas_autopilot `control_plane/repo_intent.py::published_goal_at` が本 commit を waiting（source_hash 一致）として検証することを確認。`scripts/check_spine_anchors.py` PASS。
