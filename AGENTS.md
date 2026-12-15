@@ -1,5 +1,8 @@
 # AGENTS.md — TG-LoRA 運用指示書
 
+> TAS 標準: [tas-repository-standard](https://github.com/jinno0/tas-repository-standard) ([registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml)) / `repository-standard-maintenance` スキル。
+> ローカル実行手順: [LOOP.md](LOOP.md) / [docs/DOT.md](docs/DOT.md) / [docs/GOAL.md](docs/GOAL.md) / [docs/MILESTONES.md](docs/MILESTONES.md)
+
 ## Loop halt pre-flight（必須）
 
 §4 / MS-008 軸は awaiting_ratification 中 — axis work の前に必ず `make loop-halt-check`

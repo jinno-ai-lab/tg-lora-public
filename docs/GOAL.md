@@ -291,3 +291,15 @@ Phase 1 を通過後、3つの自由度をスイープして最適スケジュ�
 - **予測力 cos は loss 着地で検証するまで信用しない**（cos=0.065 が loss に変換できなかった前例）。
 - **評価条件を必ず統一し、評価リークを禁止**（fit バッチと答え合わせバッチを分離）。
 - **フリーズの効果は full backprop と直接比較する**（中間指標だけで「効いている」と結論しない）。
+
+---
+
+## Active Goal: none（残存は外部依存のみ — private src.data 本番ベースライン比較 Cat-C と §4 ratification トリガ。根拠は REPO_METADATA.json の short_term.source）
+
+## Next Action
+
+外部依存待機中（waiting-for-goal）。実行可能な Work は現状ない。
+
+- 待機状態の正本: [REPO_METADATA.json](../REPO_METADATA.json) の `short_term`（`source` = `loop_axis_state.json`、status `awaiting_ratification`、`make loop-halt-check` → SKIP rc=77）。
+- 解除トリガ（いずれも operator・外部側）: ① operator 側 9B run の着地（`tests/fixtures/freeze_validloss_ci_9b*.json` が baseline 10 件を超える）→ 受動 harvest、② closeout 承認（`reports/close-the-loop/*` 出現）、③ 新軸（MS-009 等）の operator 起動、④ private `src.data` の公開ミラーへの提供（Cat-C 本番比較）。
+- トリガ確認後の最初の一歩は [docs/MILESTONES.md](MILESTONES.md) の該当 Work、再開手順は [docs/DOT.md](DOT.md) が正本。
