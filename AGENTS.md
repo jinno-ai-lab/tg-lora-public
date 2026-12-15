@@ -246,3 +246,6 @@ Read `docs/llm-wiki/index.md` for high-level repository memory. Treat purpose, s
 * `make check-status` の診断結果から「次に何を行うべきか」を決定し、ユーザーへその提案を行い、可能であれば自律的に実験コマンド（例：`make prepare-data` や `make paper-memory`）を実行してください。
 * 指示待ちにならず、常にマイルストーンの進捗を進めることを最優先とします。
 
+## 共通運用の仕組みへの接続
+
+TAS共通カタログは [tas-repository-standard: registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml) にある。共通標準の変更・適用には `repository-standard-maintenance` skill を使い、標準本文を複製しない。このリポ固有の目的・計画・受入は [docs/GOAL.md](docs/GOAL.md)、[docs/MILESTONES.md](docs/MILESTONES.md)、[LOOP.md](LOOP.md)、[SYSTEM_CONSTITUTION.md](SYSTEM_CONSTITUTION.md) を参照する。

@@ -6,6 +6,18 @@
 
 ---
 
+## Active Goal
+
+none
+
+## Next Action
+
+none
+
+## Resume Condition
+
+通常の研究作業は、operator が `loop_axis_state.json` のいずれかの trigger を実際に成立させ、`make loop-halt-check` が `verdict rc=0` を返すまで停止する。private `src.data` に依存する絶対 loss 比較は、その正本がこの公開mirrorで利用可能になってから再開する。
+
 ## 0. 目的（Purpose）
 
 TG-LoRA は QLoRA 学習を「重み軌跡の構造」を利用して効率化する研究である。
