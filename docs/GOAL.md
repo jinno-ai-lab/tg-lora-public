@@ -4,6 +4,14 @@
 > **最終更新**: 2026-06-10（§1.6 新設: Progressive Freezing + Activation Matching の全体計画を統合。§3・§4 を新路線中心に再構成）。
 > **先行研究の正本**: [docs/research/README.md](docs/research/README.md)（全8トラック）。
 
+## Active Goal
+
+§4 の着地済み判定を維持し、公開 mirror で実行可能な次の成果範囲を、private `src.data` 依存と分けて根拠付きで決める。
+
+## Next Action
+
+Milestone Work: [TG-LORA-NEXT-01](docs/MILESTONES.md#work-tg-lora-next-01)
+
 ---
 
 ## 0. 目的（Purpose）

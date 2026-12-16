@@ -1,5 +1,12 @@
 # AGENTS.md — TG-LoRA 運用指示書
 
+## TAS 共通リポ運用標準
+
+共通の適用範囲は `tas-repository-standard:registry/standards.yaml`、適用手順は
+`tas-repository-standard:skills/repository-standard-maintenance/SKILL.md`
+（今回の固定版 `26bc9b15d701e20893c752c986d85f72d0703a7c`）を参照する。
+このリポ固有の目的・停止条件・driver は以下の正本を維持する。
+
 ## Loop halt pre-flight（必須）
 
 §4 / MS-008 軸は awaiting_ratification 中 — axis work の前に必ず `make loop-halt-check`
