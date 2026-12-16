@@ -110,6 +110,22 @@ def test_src_data_pipeline_present_true_on_private_origin(monkeypatch) -> None:
     monkeypatch.setattr(
         mod, "_git_origin_url", lambda root: "https://github.com/jinno0/tg-lora.git"
     )
+    # The public mirror intentionally omits the private-only pipeline marker.
+    # Model its presence explicitly so this branch stays testable in the mirror.
+    is_dir = Path.is_dir
+    is_file = Path.is_file
+    monkeypatch.setattr(
+        Path,
+        "is_dir",
+        lambda path: True
+        if path.name == "data" and path.parent.name == "src"
+        else is_dir(path),
+    )
+    monkeypatch.setattr(
+        Path,
+        "is_file",
+        lambda path: True if path.name == "filter_dataset.py" else is_file(path),
+    )
     assert mod.src_data_pipeline_present() is True
 
 
