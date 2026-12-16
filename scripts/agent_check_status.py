@@ -366,10 +366,6 @@ def src_data_pipeline_present() -> bool:
     """Whether the private ``src.data`` data pipeline ships in this checkout.
 
     The 9B target-scale run (GOAL §4) depends on ``src.data`` to produce/serve
-def src_data_pipeline_present() -> bool:
-    """Whether the private ``src.data`` data pipeline ships in this checkout.
-
-    The 9B target-scale run (GOAL §4) depends on ``src.data`` to produce/serve
     its 9B samples. The public mirror ships a minimal ``src/data`` subset
     (``build_seed_dataset`` + ``schema``, needed by ``train_tg_lora``'s import),
     so directory existence alone cannot identify the actionable private
