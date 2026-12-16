@@ -8,9 +8,15 @@
 
 ## Next Action
 
-Active Goal: none
+none
 
-See [docs/MILESTONES.md](MILESTONES.md) for current status (`awaiting_ratification`, Cat-A tasks exhausted).
+## Active Goal
+
+none
+
+## Blocker and Resumption Conditions
+
+The §4 axis is `awaiting_ratification`; no repository-owned work is ready. Resume only when one of the witnessed external triggers in [docs/MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required) is present: a new operator-side 9B deposit, approved closeout evidence, or an operator-opened measurable milestone axis. The private-repository production-baseline absolute-loss measurement also remains external to this public mirror. The structural pre-flight is `make loop-halt-check`; do not start axis work unless it reports `verdict rc=0`.
 
 ---
 

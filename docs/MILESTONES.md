@@ -9,6 +9,9 @@
 
 ## External Dependencies / Operator Decisions Required
 
-1. Ratify the 3 triggers in `loop_axis_state.json` (new 9B deposit / closeout approval / new MS axis open).
-2. Decide post-SHIP default changes D1/D2/D3 (`specs/oper-decision-surface/default-change-proposal.md`).
-3. Measure production-baseline absolute loss in the private repository (not executable from this public mirror).
+1. `new 9B deposit`: an operator-side run adds a matching `tests/fixtures/freeze_validloss_ci_9b*.json` fixture beyond the recorded baseline count.
+2. `closeout approval`: operator-authored and approved closeout evidence appears at `reports/close-the-loop/close_the_loop_funnel_go_nogo_*.{json,md}`.
+3. `new milestone axis`: the operator sets `operator_signals.new_ms_axis_opened` to an axis ID in `loop_axis_state.json`.
+4. Measure production-baseline absolute loss in the private repository; this public mirror cannot perform that measurement.
+
+Until a trigger is witnessed, `awaiting_ratification` remains active and no axis Work is ready. Do not create a successor Work just to recheck the same unchanged blocker. `make loop-halt-check` is the execution gate; `verdict rc=77` means SKIP and only `verdict rc=0` permits axis work.
