@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "task_id": "tas-task-4dec5c5fa8462f841bbd9c8c75c44fe38fd1314047c05b25f00fa2d86efa27fb",
+  "mission": "Fix-stage follow-up for the repeated Python 3.12 CI failure on TG-LoRA PRs #48 and #50",
+  "fix_applied": true,
+  "fix_plan": "Reused the confirmed repair already merged through PR #54 (commit 07a5364). Updated PR #48 and #50 to current main with gh pr update-branch, then independently verified all required CI checks at each resulting PR head. No duplicate source patch was needed.",
+  "root_cause": {
+    "classification": "deterministic source defect, not a transient runner failure",
+    "description": "scripts/agent_check_status.py contained a duplicate, incomplete src_data_pipeline_present() declaration. The first declaration began a triple-quoted docstring but was interrupted by a second def on source line 369. Python therefore parsed prose at line 372 as code and raised SyntaxError: invalid decimal literal. The same source defect caused the PR #48 and #50 Python 3.12 jobs to fail.",
+    "source_evidence": {
+      "path": "scripts/agent_check_status.py",
+      "broken_base_commit": "52392c30e1c5f5ab24a384cbf3808b33bdf16e2d",
+      "excerpt": "365 def src_data_pipeline_present() -> bool:\n366     \"\"\"Whether the private ``src.data`` data pipeline ships in this checkout.\n...\n369 def src_data_pipeline_present() -> bool:\n370     \"\"\"Whether the private ``src.data`` data pipeline ships in this checkout.\n372     The 9B target-scale run (GOAL §4) depends on ``src.data`` to produce/serve",
+      "fix_commit": "07a5364",
+      "fix": "Removed the four-line incomplete duplicate declaration; added regression coverage in tests/test_agent_check_status_gpu.py.",
+      "current_source_check": "python -m py_compile scripts/agent_check_status.py passed; rg found exactly one src_data_pipeline_present declaration in the current checkout."
+    }
+  },
+  "initial_failures": [
+    {
+      "pr": 48,
+      "url": "https://github.com/jinno-ai-lab/tg-lora-public/pull/48",
+      "head_sha": "d45ba1c30b15d7626a8808d73da8c1a905276e6d",
+      "base_sha": "52392c30e1c5f5ab24a384cbf3808b33bdf16e2d",
+      "run_id": 49369576867,
+      "python_312": "failure: scripts/agent_check_status.py:372 SyntaxError: invalid decimal literal; the arg parsing --help canary and all tests importing the script fail on the malformed source",
+      "other_checks": {
+        "python_311": "cancelled",
+        "gpu_free_ci_gates": "success"
+      },
+      "summary": "18 failed, 93 passed, 8 xfailed"
+    },
+    {
+      "pr": 50,
+      "url": "https://github.com/jinno-ai-lab/tg-lora-public/pull/50",
+      "head_sha": "d877115eff1023424091a968f7e303d5e426b4ec",
+      "base_sha": "52392c30e1c5f5ab24a384cbf3808b33bdf16e2d",
+      "run_id": 49405809600,
+      "python_312": "failure: scripts/agent_check_status.py:372 SyntaxError: invalid decimal literal; the arg parsing --help canary and all tests importing the script fail on the malformed source",
+      "other_checks": {
+        "python_311": "cancelled",
+        "gpu_free_ci_gates": "success"
+      },
+      "summary": "18 failed, 93 passed, 8 xfailed"
+    }
+  ],
+  "landed_repair_evidence": {
+    "pr": 54,
+    "url": "https://github.com/jinno-ai-lab/tg-lora-public/pull/54",
+    "head_sha": "b25fbe484a5ea8e8b38037e2ac97d9eb6b41e6d0",
+    "merged_at": "2026-12-16T12:50:28Z",
+    "ci_run_id": 49800610206,
+    "ci": {
+      "python_311": "success",
+      "python_312": "success",
+      "gpu_free_ci_gates": "success"
+    }
+  },
+  "post_update_verification": [
+    {
+      "pr": 48,
+      "url": "https://github.com/jinno-ai-lab/tg-lora-public/pull/48",
+      "head_sha": "134544815dfb75e0a081673d2d4450119ec198ce",
+      "base_sha": "cdd46b42575976044beeb20f5ef46e42e4380fc7",
+      "run_id": 49830231203,
+      "checks": {
+        "python_311": "success",
+        "python_312": "success",
+        "gpu_free_ci_gates": "success"
+      },
+      "check_urls": {
+        "python_311": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830231203/job/153535926810",
+        "python_312": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830231203/job/153535927889",
+        "gpu_free_ci_gates": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830231203/job/153535927541"
+      }
+    },
+    {
+      "pr": 50,
+      "url": "https://github.com/jinno-ai-lab/tg-lora-public/pull/50",
+      "head_sha": "9e45c76c84c2ee9e49bb3876a6ffb1d3da6ae6e9",
+      "base_sha": "cdd46b42575976044beeb20f5ef46e42e4380fc7",
+      "run_id": 49830255974,
+      "checks": {
+        "python_311": "success",
+        "python_312": "success",
+        "gpu_free_ci_gates": "success"
+      },
+      "check_urls": {
+        "python_311": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830255974/job/153536013991",
+        "python_312": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830255974/job/153536013972",
+        "gpu_free_ci_gates": "https://github.com/jinno-ai-lab/tg-lora-public/actions/runs/49830255974/job/153536013220"
+      }
+    }
+  ],
+  "local_verification": {
+    "default_pytest_selector_attempts": [
+      {
+        "selector": "tests/test_cli_help_smoke.py::TestCLIHelpSmoke::test_argparse_help",
+        "exit_code": 4,
+        "result": "blocked before test collection: tests/conftest.py imports torch, which is unavailable in /home/jinno/ai-hub/.venv"
+      },
+      {
+        "selector": "tests/test_agent_check_status.py::test_cli_make_check_status_reachable_without_venv",
+        "exit_code": 4,
+        "result": "blocked before test collection: tests/conftest.py imports torch, which is unavailable in /home/jinno/ai-hub/.venv"
+      }
+    ],
+    "isolated_pytest": [
+      {
+        "selector": "tests/test_cli_help_smoke.py::TestCLIHelpSmoke::test_argparse_help",
+        "command_suffix": "--noconftest",
+        "result": "23 passed, 45 xfailed in 28.18s"
+      },
+      {
+        "selector": "tests/test_agent_check_status.py::test_cli_make_check_status_reachable_without_venv",
+        "command_suffix": "--noconftest",
+        "result": "1 passed in 0.46s"
+      }
+    ],
+    "direct_cli": "python scripts/agent_check_status.py --help exited 0; python -m py_compile scripts/agent_check_status.py exited 0"
+  },
+  "unverified": [
+    "The standard local pytest command cannot collect tests in the available ai-hub virtual environment because tests/conftest.py imports unavailable torch. Both declared selectors passed with --noconftest; the PR CI, which installs repository dependencies, passed for Python 3.11 and 3.12 on each updated PR head."
+  ],
+  "source_patch_created_in_this_run": false
+}
