@@ -16,7 +16,7 @@ none
 
 ## Blocker and Resumption Conditions
 
-The §4 axis is `awaiting_ratification`; no repository-owned work is ready. Resume only when one of the witnessed external triggers in [docs/MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required) is present: a new operator-side 9B deposit, approved closeout evidence, or an operator-opened measurable milestone axis. The private-repository production-baseline absolute-loss measurement also remains external to this public mirror. The structural pre-flight is `make loop-halt-check`; do not start axis work unless it reports `verdict rc=0`.
+The §4 axis is `awaiting_ratification`; no repository-owned Work is ready. The canonical wait evidence is [loop_axis_state.json](../loop_axis_state.json), and [REPO_METADATA.json](../REPO_METADATA.json) records its public Git blob in `short_term.source_hash`. Resume planning only after an external condition changes: (1) an operator-side 9B run adds a tracked fixture beyond the recorded baseline of 10, enabling passive harvest and replay; (2) operator-authored, approved closeout evidence appears under `reports/close-the-loop/`; (3) an operator opens a measurable axis in `loop_axis_state.json`; or (4) the private-repository production-baseline absolute-loss measurement becomes available to this public mirror. Do not create a Work merely to recheck an unchanged blocker. After a trigger, verify its evidence and run `make loop-halt-check`; axis work remains prohibited unless it reports `verdict rc=0`.
 
 ---
 
@@ -307,13 +307,3 @@ Phase 1 を通過後、3つの自由度をスイープして最適スケジュ�
 - **フリーズの効果は full backprop と直接比較する**（中間指標だけで「効いている」と結論しない）。
 
 ---
-
-## Active Goal: none（残存は外部依存のみ — private src.data 本番ベースライン比較 Cat-C と §4 ratification トリガ。根拠は REPO_METADATA.json の short_term.source）
-
-## Next Action
-
-外部依存待機中（waiting-for-goal）。実行可能な Work は現状ない。
-
-- 待機状態の正本: [REPO_METADATA.json](../REPO_METADATA.json) の `short_term`（`source` = `loop_axis_state.json`、status `awaiting_ratification`、`make loop-halt-check` → SKIP rc=77）。
-- 解除トリガ（いずれも operator・外部側）: ① operator 側 9B run の着地（`tests/fixtures/freeze_validloss_ci_9b*.json` が baseline 10 件を超える）→ 受動 harvest、② closeout 承認（`reports/close-the-loop/*` 出現）、③ 新軸（MS-009 等）の operator 起動、④ private `src.data` の公開ミラーへの提供（Cat-C 本番比較）。
-- トリガ確認後の最初の一歩は [docs/MILESTONES.md](MILESTONES.md) の該当 Work、再開手順は [docs/DOT.md](DOT.md) が正本。
