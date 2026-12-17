@@ -7,6 +7,12 @@
 - **Agent Rules**: [AGENTS.md](../AGENTS.md)
 - **Loop Procedure**: [LOOP.md](../LOOP.md)
 
+## Current Readiness
+
+- **State**: `waiting-for-goal`; [REPO_METADATA.json](../REPO_METADATA.json) records the blocked state and the public blob of [loop_axis_state.json](../loop_axis_state.json).
+- **Current Work ID**: none. No repository-owned axis Work is ready.
+- Resume only after a trigger listed in [docs/MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required) is witnessed. Re-run `make loop-halt-check`; proceed with a ready Work only when it reports `verdict rc=0`.
+
 ## Pre-Flight Checks (Mandatory)
 
 Before any axis work, run:
