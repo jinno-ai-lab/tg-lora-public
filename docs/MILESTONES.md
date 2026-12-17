@@ -1,10 +1,17 @@
-# Milestones
+# Milestones — TG-LoRA
 
-## 現在の状態
+## Current Status
 
-- MS-008: status=awaiting_ratification。`loop_axis_state.json` の operator trigger が観測され、`make loop-halt-check` が `verdict rc=0` を返すまで axis work を開始しない。
-- §4 の絶対 loss 比較: private `src.data` pipeline がこの公開mirrorにないため blocked。依存元が利用可能になった後、production baseline と比較できる証拠を取得する。
+- **Active Goal**: none
+- **State**: `awaiting_ratification` (blocked on operator decisions)
+- **§4 Verdict**: `SHIP landed` (`section4_landed_decision.json`, 2026-07-29)
+- **Cat-A Tasks**: Exhausted (MS-PF2 4/4, MS-PF3 2/2, MS-PF4 1/1 completed)
 
-## 完了済みの根拠
+## External Dependencies / Operator Decisions Required
 
-§4 verdict は operator-landed。残る作業は上記の外部依存のみで、現時点に実行可能な ready Work はない。canonical status と再開条件は [GOAL](GOAL.md) に記録する。
+1. `new 9B deposit`: an operator-side run adds a matching `tests/fixtures/freeze_validloss_ci_9b*.json` fixture beyond the recorded baseline count.
+2. `closeout approval`: operator-authored and approved closeout evidence appears at `reports/close-the-loop/close_the_loop_funnel_go_nogo_*.{json,md}`.
+3. `new milestone axis`: the operator sets `operator_signals.new_ms_axis_opened` to an axis ID in `loop_axis_state.json`.
+4. Measure production-baseline absolute loss in the private repository; this public mirror cannot perform that measurement.
+
+Until a trigger is witnessed, `awaiting_ratification` remains active and no axis Work is ready. Do not create a successor Work just to recheck the same unchanged blocker. `make loop-halt-check` is the execution gate; `verdict rc=77` means SKIP and only `verdict rc=0` permits axis work.

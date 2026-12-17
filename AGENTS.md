@@ -1,5 +1,8 @@
 # AGENTS.md — TG-LoRA 運用指示書
 
+> TAS 標準: [tas-repository-standard](https://github.com/jinno0/tas-repository-standard) ([registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml)) / `repository-standard-maintenance` スキル。
+> ローカル実行手順: [LOOP.md](LOOP.md) / [docs/DOT.md](docs/DOT.md) / [docs/GOAL.md](docs/GOAL.md) / [docs/MILESTONES.md](docs/MILESTONES.md)
+
 ## Loop halt pre-flight（必須）
 
 §4 / MS-008 軸は awaiting_ratification 中 — axis work の前に必ず `make loop-halt-check`
@@ -120,39 +123,25 @@ make prepare-data      # データ前処理・JSONL変換・分割
 3. **TG-LoRAの挙動確認** — velocity追跡、外挿の効果測定
 4. **lm-evaluation-harnessで定量評価** — ARC, HellaSwag, GSM8K, TruthfulQA
 
-### 現行路線と品質状況（2026-08-22 40系定期品質分析）
+### 現行路線と品質状況（2026-12-16 40系定期品質分析）
 
 **現行路線 = 第6期 Progressive Freezing + Activation Matching**（SYSTEM_CONSTITUTION.md / GOAL §1.6）。
 第1期〜第5期（velocity 外挿 / 漸進ランク ZO / B-filter / PSA 転換）は帰無基準により**棄却または保留済み**。
-旧「Component 2（Prior-based Subspace Learning）設計移行・現在最優先」記述（2026-06-05）は
-この優先順位が撤回された遺物 — `scripts/collect_true_gradients.py` / `offline_tg_w_validation.py`
-は保留置きのツールとして残存するが、新規作業の優先指示ではない。
 
-**現状（2026-08-22時点）要約:**
-- §4 verdict: **SHIP landed**（2026-07-29 `section4_landed_decision.json` — 両 leg TIES at full budget
-  〔homogeneous cand 1.6947 vs surr 1.6960 / heterogeneous cand 1.7180 vs surr 1.7191〕+
-  P1 品質保持 SURPASSES 両 leg）
-- 分類Aタスク（コードで解決可能）: **枯渇** — MS-PF2 4/4・MS-PF3 2/2・MS-PF4 1/1 の全 Cat-A 変換完了。
-- テスト（2026-08-22 commit 858273b 実測・`--continue-on-collection-errors`）:
-  **4991 passed / 102 failed / 10 skipped / 3 xfailed / 17 collection errors**。
-  失敗・エラーは全て private `src.data` 剥離 + `peft` 等ヘビー依存不在に由来する **pre-existing・非回帰**。
-  品質 canary は `tests/test_cli_help_smoke.py`（**43 passed / 3 xfailed**）。
-- 品質保証体制: `make ci` = ruff（src/tests/scripts/mlx）+ spine anchor 233 本 + gates-ci + pytest。
-- コミット比率（直近30件・4b926dd 基点）: コード系（feat+fix+test+refactor）15/30 = **50%**（改善水準 ≥50% を境界で維持。基点を pin しないと docs commit 1件で window が滑る — 旧記述 16/30=53% は 858273b 時点の値）。
-- Loop halt pre-flight: **SKIP 判定**（`awaiting_ratification`）→ §4/MS-008 軸の axis work 禁止（冒頭節参照）。
+**現状（2026-12-16、HEAD `07a5364`）要約:**
+- §4 verdict: **SHIP landed**（2026-07-29 `section4_landed_decision.json` — 両 leg TIES at full budget + P1 品質保持 SURPASSES 両 leg）。
+- 分類Aタスク: **未確認**。この公開mirrorには `.audit/purpose_driven_plan.yml` と `.concept/charter.yml` がなく、枯渇とは判定できない。
+- テスト: 2026-12-16の`pytest --tb=short -q`は**54 collection errors / 7 skipped**で終了コード2。test bodyの完走数は確認できず、直近30日トレンドも未確認。既知のエラー例は公開mirrorにない `scripts.*` と利用不可の `mlx.core`。coverage artifactは見つからず、coverage率は未確認。
+- 直近30 commit（subject prefix分類）: feat 1 / fix 3 / test 0 / docs 21 / refactor 0 / chore 2 / perf 0 / unclassified 3。コード系比率 **13.3%**、docs-only比率 **70.0%**。40系の基準では悪化帯だが、履歴構成だけから全体品質の悪化とは断定しない。
+- 品質保証体制: `make ci` = ruff（src/tests/scripts/mlx）+ spine anchor + gates-ci + pytest。
+- Loop halt: **SKIP / awaiting_ratification**。軸作業は行わず、新しい9B deposit・closeout承認・新MS軸openの外部トリガーを待つ。
 
 **次の最適行動:**
-- **人間（operator）**: (1) `loop_axis_state.json` の 3 trigger を ratify（新規 9B deposit /
-  closeout 承認 / 新 MS 軸 open）。(2) post-SHIP default 変更 D1/D2/D3 の決定
-  （`specs/oper-decision-surface/default-change-proposal.md` — 決定まで mainline freeze は OFF のまま）。
-  (3) private repo での production-baseline 絶対 loss 計測（Cat-C・本 mirror から実行不可）。
-- **AI**: 分類A枯渇 + halt SKIP 中 = 新規 axis work は行わない。§4 verdict run の再発火は
-  TIES の再現のみで新情報を生まない。`PURPOSE.md` 次の一手への追記は freeze guard
-  （`tests/test_purpose_next_steps_freeze.py`）で CI 強制阻止済み。
+- **operator**: `loop_axis_state.json` に列挙された ratification trigger のいずれかを判断し、必要ならpost-SHIP default変更提案を決定する。private repoのproduction-baseline絶対loss計測も外部依存として残る。
+- **AI**: halt SKIP中はaxis workを開始しない。現在確認できないテスト・coverage・分類A枯渇を推測で補わず、利用可能な既存ゲートと観測に従う。
 
 ---
-**本節は2026-08-22時点の40系定期品質分析（実測値: pytest フル実行 / git log / make loop-halt-check）に基づく。**
-
+**本節は2026-12-16時点、HEAD `07a5364` の品質分析に基づく。pytest collection failureによりテスト数・coverage・分類A状態の一部は未確認。詳細観測: ai-hub `data/observations/quality_analysis_20261216_141346-344065.json`。**
 
 ### データ戦略
 

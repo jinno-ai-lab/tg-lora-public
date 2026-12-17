@@ -6,17 +6,19 @@
 
 ---
 
-## Active Goal
-
-none
-
 ## Next Action
 
 none
 
-## Resume Condition
+## Active Goal
 
-通常の研究作業は、operator が `loop_axis_state.json` のいずれかの trigger を実際に成立させ、`make loop-halt-check` が `verdict rc=0` を返すまで停止する。private `src.data` に依存する絶対 loss 比較は、その正本がこの公開mirrorで利用可能になってから再開する。
+none
+
+## Blocker and Resumption Conditions
+
+The §4 axis is `awaiting_ratification`; no repository-owned work is ready. Resume only when one of the witnessed external triggers in [docs/MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required) is present: a new operator-side 9B deposit, approved closeout evidence, or an operator-opened measurable milestone axis. The private-repository production-baseline absolute-loss measurement also remains external to this public mirror. The structural pre-flight is `make loop-halt-check`; do not start axis work unless it reports `verdict rc=0`.
+
+---
 
 ## 0. 目的（Purpose）
 
