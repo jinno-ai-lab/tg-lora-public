@@ -17,7 +17,7 @@ none
 
 ## Blocker and Resumption Conditions
 
-The §4 axis is `awaiting_ratification`; no repository-owned Work is ready. The canonical wait conditions are in [MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required). Their machine evidence is [loop_axis_state.json](../loop_axis_state.json), and [REPO_METADATA.json](../REPO_METADATA.json) records its public Git blob in `short_term.source_hash`.
+The §4 axis is `awaiting_ratification`; no repository-owned Work is ready. The long-term plan and current short-term order are [GOAL_LONG_TERM.md](GOAL_LONG_TERM.md) and [ORDER.md](../ORDER.md#tg-lora-pf-am). Canonical wait conditions are in [MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required). Their machine evidence is [loop_axis_state.json](../loop_axis_state.json); [REPO_METADATA.json](../REPO_METADATA.json) records the blocked short-term order and its public Git blob.
 
 ---
 

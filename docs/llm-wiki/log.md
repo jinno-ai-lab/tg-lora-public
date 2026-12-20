@@ -15,6 +15,12 @@ status: generated
 
 # Repo Wiki Log
 
+## [2026-12-21] plan surface provisioning
+
+Applied OI-20261221-188 for the existing `TG-LORA-PF-AM` plan. Added `docs/GOAL_LONG_TERM.md` and root `ORDER.md`, connected them to the existing `docs/GOAL.md`, `docs/MILESTONES.md`, and `docs/DOT.md`, and retained `docs/GOAL_PLAN.md` as a compatibility entry point. The Task Packet provided no authorized business reference. `loop_axis_state.json` remains `awaiting_ratification`; `make loop-halt-check` returned `verdict rc=77` with no active trigger, so no Work was created and no research implementation was started. Added this minimal index because `docs/llm-wiki/index.md` was absent.
+
+**Verification**: pinned skill snapshot blob IDs matched the delivered inputs. `make loop-halt-check` reported SKIP / `verdict rc=77`; `python3 scripts/check_spine_anchors.py` passed (233 anchors); the plan-spine link, Plan ID, and metadata-source checks passed. `repository_metadata_format.py check` and `check-index` passed. TAS `published_goal_at` at `c366b0b5c213df70feb001ef87897963ece7640e` returned waiting with `ORDER.md`'s recorded/current blob equal and no declared Work. The broad link probe also found six existing links from `docs/GOAL.md` to absent `docs/research/*` targets; those unrelated targets were left unchanged. The relations memo's evidence hashes for `AGENTS.md`, `docs/GOAL.md`, and `docs/DOT.md` were refreshed and checked against the current files.
+
 ## [2026-05-30] comprehensive wiki generation | full 19-module coverage with architecture and risk analysis
 
 - **scope**: Complete regeneration of `docs/llm-wiki/` from 4 files (3 trivial modules) to 25 files covering all 19 logical modules plus 6 concept pages.

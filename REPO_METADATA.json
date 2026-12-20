@@ -1,7 +1,17 @@
 {
+  "schema_version": 1,
+  "long_term": {
+    "summary": "TG-LoRA aims to retain full-backprop quality while reducing backward FLOPs through Progressive Freezing; the technical criteria remain in docs/GOAL.md.",
+    "source": "docs/GOAL_LONG_TERM.md",
+    "source_hash": "git-blob:599b04b4694c1cc158715998f9c347bf834b32ce",
+    "updated_at": "2026-12-21"
+  },
   "short_term": {
-    "status": "blocked",
-    "source": "loop_axis_state.json",
-    "source_hash": "32a5b2bfba14ae325ea0adff406255cec4a28565"
-  }
+    "summary": "Blocked pending external ratification and evidence; no repository-owned Work is ready and research execution remains halted.",
+    "source": "ORDER.md",
+    "source_hash": "git-blob:ad8e2773ffc75776c8204ea36f2df00929659f5a",
+    "updated_at": "2026-12-21",
+    "status": "blocked"
+  },
+  "verified_at": "2026-12-20T21:48:26Z"
 }

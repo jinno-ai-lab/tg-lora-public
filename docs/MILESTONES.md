@@ -1,9 +1,17 @@
 # Milestones — TG-LoRA
 
+計画参照: [長期計画](GOAL_LONG_TERM.md) / [短期 Order](../ORDER.md#tg-lora-pf-am)。
+
+## Plan ID と Work ID
+
+|Plan ID|計画ノード|Work IDs|
+|---|---|---|
+|TG-LORA-PF-AM|[Progressive Freezing + Activation Matching](../ORDER.md#tg-lora-pf-am)|none — 外部依存のみでready Workなし|
+
 ## Current Status
 
 - **Active Goal**: none
-- **Plan ID**: [TG-LORA-PF-AM](GOAL.md)
+- **Plan ID**: [TG-LORA-PF-AM](../ORDER.md#tg-lora-pf-am)
 - **State**: `awaiting_ratification` (readiness: `waiting-for-goal`; blocked on external decisions)
 - **Ready Work**: none; do not assign a Work ID while all remaining conditions are external.
 - **§4 Verdict**: `SHIP landed` (`section4_landed_decision.json`, 2026-07-29)
