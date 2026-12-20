@@ -17,7 +17,7 @@ none
 
 ## Blocker and Resumption Conditions
 
-The §4 axis is `awaiting_ratification`; no repository-owned Work is ready. The canonical wait evidence is [loop_axis_state.json](../loop_axis_state.json), and [REPO_METADATA.json](../REPO_METADATA.json) records its public Git blob in `short_term.source_hash`. Resume planning only after an external condition changes: (1) an operator-side 9B run adds a tracked fixture beyond the recorded baseline of 10, enabling passive harvest and replay; (2) operator-authored, approved closeout evidence appears under `reports/close-the-loop/`; (3) an operator opens a measurable axis in `loop_axis_state.json`; or (4) the private-repository production-baseline absolute-loss measurement becomes available to this public mirror. Do not create a Work merely to recheck an unchanged blocker. After a trigger, verify its evidence and run `make loop-halt-check`; axis work remains prohibited unless it reports `verdict rc=0`.
+The §4 axis is `awaiting_ratification`; no repository-owned Work is ready. The canonical wait conditions are in [MILESTONES.md](MILESTONES.md#external-dependencies--operator-decisions-required). Their machine evidence is [loop_axis_state.json](../loop_axis_state.json), and [REPO_METADATA.json](../REPO_METADATA.json) records its public Git blob in `short_term.source_hash`.
 
 ---
 
