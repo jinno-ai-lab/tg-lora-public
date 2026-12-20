@@ -15,6 +15,12 @@ status: generated
 
 # Repo Wiki Log
 
+## [2026-12-21] plan surface provisioning
+
+Applied OI-20261221-188 for the existing `TG-LORA-PF-AM` plan. Added `docs/GOAL_LONG_TERM.md` and root `ORDER.md`, connected them to the existing `docs/GOAL.md`, `docs/MILESTONES.md`, and `docs/DOT.md`, and retained `docs/GOAL_PLAN.md` as a compatibility entry point. The Task Packet provided no authorized business reference. `loop_axis_state.json` remains `awaiting_ratification`; `make loop-halt-check` returned `verdict rc=77` with no active trigger, so no Work was created and no research implementation was started. Added this minimal index because `docs/llm-wiki/index.md` was absent.
+
+**Verification**: pinned skill snapshot blob IDs matched the delivered inputs; the target remained at base revision `3384459d0ddc32aa074cf2bd964db256a810077a` during planning; `make loop-halt-check` reported SKIP / `verdict rc=77`. Document-link, Plan ID, metadata-source, and same-revision checks are recorded in the task result.
+
 ## [2026-05-30] comprehensive wiki generation | full 19-module coverage with architecture and risk analysis
 
 - **scope**: Complete regeneration of `docs/llm-wiki/` from 4 files (3 trivial modules) to 25 files covering all 19 logical modules plus 6 concept pages.

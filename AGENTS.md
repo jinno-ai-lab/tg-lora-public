@@ -1,7 +1,7 @@
 # AGENTS.md — TG-LoRA 運用指示書
 
 > TAS 標準: [tas-repository-standard](https://github.com/jinno0/tas-repository-standard) ([registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml)) / `repository-standard-maintenance` スキル。
-> ローカル実行手順: [LOOP.md](LOOP.md) / [docs/DOT.md](docs/DOT.md) / [docs/GOAL.md](docs/GOAL.md) / [docs/MILESTONES.md](docs/MILESTONES.md)
+> 計画正本: [docs/GOAL_LONG_TERM.md](docs/GOAL_LONG_TERM.md) / [ORDER.md](ORDER.md) / [docs/MILESTONES.md](docs/MILESTONES.md)。実行入口: [docs/GOAL.md](docs/GOAL.md) / [docs/DOT.md](docs/DOT.md) / [LOOP.md](LOOP.md)
 
 ## Loop halt pre-flight（必須）
 
@@ -237,4 +237,4 @@ Read `docs/llm-wiki/index.md` for high-level repository memory. Treat purpose, s
 
 ## 共通運用の仕組みへの接続
 
-TAS共通カタログは [tas-repository-standard: registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml) にある。共通標準の変更・適用には `repository-standard-maintenance` skill を使い、標準本文を複製しない。このリポ固有の目的・計画・受入は [docs/GOAL.md](docs/GOAL.md)、[docs/MILESTONES.md](docs/MILESTONES.md)、[LOOP.md](LOOP.md)、[SYSTEM_CONSTITUTION.md](SYSTEM_CONSTITUTION.md) を参照する。
+TAS共通カタログは [tas-repository-standard: registry/standards.yaml](https://github.com/jinno0/tas-repository-standard/blob/main/registry/standards.yaml) にある。共通標準の変更・適用には `repository-standard-maintenance` skill を使い、標準本文を複製しない。このリポ固有の目的・計画・受入は [docs/GOAL_LONG_TERM.md](docs/GOAL_LONG_TERM.md)、[ORDER.md](ORDER.md)、[docs/GOAL.md](docs/GOAL.md)、[docs/MILESTONES.md](docs/MILESTONES.md)、[docs/DOT.md](docs/DOT.md)、[LOOP.md](LOOP.md)、[SYSTEM_CONSTITUTION.md](SYSTEM_CONSTITUTION.md) を参照する。
