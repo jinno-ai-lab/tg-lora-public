@@ -3,6 +3,7 @@
 > **本書の位置づけ**: TG-LoRA 自律開発ループの最上位ガイドライン。設計意図（Design Intent）と実装実態（Implementation Fact）を区別し、未確認は **[UNVERIFIED]** と明示する。
 > **最終更新**: 2026-06-10（§1.6 新設: Progressive Freezing + Activation Matching の全体計画を統合。§3・§4 を新路線中心に再構成）。
 > **先行研究の正本**: [docs/research/README.md](docs/research/README.md)（全8トラック）。
+> **Plan ID**: `TG-LORA-PF-AM`（本リポジトリの目的に基づく。Task Packet に許可済み事業参照なし）。
 
 ---
 
