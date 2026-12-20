@@ -3,6 +3,7 @@
 ## Current Status
 
 - **Active Goal**: none
+- **Plan ID**: [TG-LORA-PF-AM](GOAL.md)
 - **State**: `awaiting_ratification` (readiness: `waiting-for-goal`; blocked on external decisions)
 - **Ready Work**: none; do not assign a Work ID while all remaining conditions are external.
 - **§4 Verdict**: `SHIP landed` (`section4_landed_decision.json`, 2026-07-29)
