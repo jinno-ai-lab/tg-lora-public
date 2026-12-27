@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -315,6 +316,7 @@ def _check_external_hooks_delegate(root: Path, local_hooks: Path) -> None:
 
 
 def install(root: Path, config_path: Path) -> None:
+    relative = _relative_path(config_path.relative_to(root).as_posix(), "rule file")
     issues = check_rules(root, config_path, working_tree=True)
     if issues:
         raise GuardError("installation preflight failed:\n  " + "\n  ".join(issues))
@@ -343,6 +345,7 @@ def install(root: Path, config_path: Path) -> None:
     script = f"""#!/bin/sh
 # {HOOK_MARKER}
 set -eu
+config={shlex.quote(relative)}
 root="$(git rev-parse --show-toplevel)"
 common="$(git -C "$root" rev-parse --git-common-dir)"
 case "$common" in
@@ -354,16 +357,17 @@ if [ -x "$previous" ]; then
     "$previous" "$@"
 fi
 # Linked worktrees share hooks, but older revisions may predate both files.
-if [ ! -e "$root/tools/commit_guard.py" ] && [ ! -e "$root/{RULE_FILE}" ]; then
-    tracked="$(git -C "$root" ls-tree --name-only HEAD -- tools/commit_guard.py {RULE_FILE})"
-    staged="$(git -C "$root" ls-files -- tools/commit_guard.py {RULE_FILE})"
+if [ ! -e "$root/tools/commit_guard.py" ] && [ ! -e "$root/$config" ]; then
+    tracked="$(git --literal-pathspecs -C "$root" ls-tree --name-only HEAD -- \
+tools/commit_guard.py "$config")"
+    staged="$(git --literal-pathspecs -C "$root" ls-files -- tools/commit_guard.py "$config")"
     if [ -z "$tracked$staged" ]; then
         exit 0
     fi
-    echo "commit guard: restore tools/commit_guard.py and {RULE_FILE}" >&2
+    echo "commit guard: restore tools/commit_guard.py and $config" >&2
     exit 1
 fi
-exec python3 "$root/tools/commit_guard.py" --root "$root"
+exec python3 "$root/tools/commit_guard.py" --root "$root" --config="$config"
 """
     temporary = hooks_dir / f".{HOOK_NAME}.{os.getpid()}.tmp"
     temporary.write_text(script, encoding="utf-8")
